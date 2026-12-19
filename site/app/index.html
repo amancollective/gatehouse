@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Gatehouse</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../app/app.css">
+</head>
+<body>
+  <div id="login" class="login" hidden>
+    <form id="login-form" class="card login-card" novalidate>
+      <img src="../logo.svg" alt="Gatehouse" class="logo" width="161" height="28">
+      <p id="login-lead" class="quiet">Sign in to your SOC 2 workspace.</p>
+      <label>Password <input id="login-password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+  </div>
+
+  <div id="dash" hidden>
+    <p id="demo-note" class="demo-note" hidden>This is a demo with a made-up company. Nothing you change here is saved.</p>
+    <header class="top">
+      <img src="../logo.svg" alt="Gatehouse" class="logo" width="161" height="28">
+      <nav class="tabs" aria-label="Sections">
+        <button type="button" data-tab="overview">Overview</button>
+        <button type="button" data-tab="controls">Controls</button>
+        <button type="button" data-tab="policies">Policies</button>
+        <button type="button" data-tab="github">GitHub</button>
+        <button type="button" data-tab="company">Company</button>
+      </nav>
+      <div class="right">
+        <a id="packet" class="btn small primary" href="#" download>Download auditor packet</a>
+        <button id="logout" class="btn small" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section id="t-overview" class="panel" hidden>
+        <div class="card hero">
+          <svg class="ring" viewBox="0 0 150 150" role="img" id="ring" aria-label="Readiness">
+            <circle class="bg" cx="75" cy="75" r="62"></circle>
+            <circle class="fg" id="ring-fg" cx="75" cy="75" r="62"></circle>
+            <text x="75" y="82" id="ring-text">0%</text>
+            <text x="75" y="102" class="sub">ready</text>
+          </svg>
+          <div>
+            <h1 id="o-title">SOC 2 readiness</h1>
+            <p class="quiet" id="o-lead"></p>
+            <div class="tiles">
+              <div class="tile"><b id="o-ready">0</b>controls ready</div>
+              <div class="tile bad"><b id="o-overdue">0</b>evidence overdue</div>
+              <div class="tile warn"><b id="o-due">0</b>due in two weeks</div>
+              <div class="tile"><b id="o-policies">0</b>policies approved</div>
+            </div>
+          </div>
+        </div>
+        <div class="card"><h2>What to do next</h2><ul class="steps" id="next"></ul></div>
+        <div class="card"><h2>By area</h2><div class="areas" id="areas"></div></div>
+      </section>
+
+      <section id="t-controls" class="panel" hidden>
+        <div class="row-head">
+          <div><h1>Controls</h1><p class="quiet">What an auditor will test, and the evidence each one needs. Open a control to update it.</p></div>
+          <div class="filters">
+            <label class="mute">Show <select id="filter">
+              <option value="all">Everything</option>
+              <option value="todo">Still to do</option>
+              <option value="attention">Overdue or due soon</option>
+              <option value="done">Ready</option>
+            </select></label>
+          </div>
+        </div>
+        <div id="control-list"></div>
+      </section>
+
+      <section id="t-policies" class="panel" hidden>
+        <div id="policy-home">
+          <div class="row-head"><div><h1>Policies</h1><p class="quiet">Written from your company details. Read each one, change anything that isn't true for you, then approve it.</p></div></div>
+          <div class="policy-list" id="policy-list"></div>
+        </div>
+        <div id="policy-view" class="panel" hidden>
+          <div><button id="policy-back" class="btn small" type="button">← All policies</button></div>
+          <div class="row-head"><h1 id="pv-title"></h1><span id="pv-status" class="pill"></span></div>
+          <p class="quiet" id="pv-lead">Edit the text below. An auditor checks you against what it says, so make it match what you really do.</p>
+          <textarea id="pv-text" class="editor" spellcheck="true" aria-label="Policy text"></textarea>
+          <div class="actions">
+            <button id="pv-save" class="btn" type="button">Save changes</button>
+            <button id="pv-reset" class="btn" type="button">Go back to the template</button>
+            <a id="pv-download" class="btn" href="#" download>Download</a>
+          </div>
+          <form id="approve-form" class="card actions" novalidate>
+            <label>Approved by <input id="approve-by" placeholder="Sam Rivera, CEO" autocomplete="name"></label>
+            <button class="btn primary" type="submit">Approve this policy</button>
+            <p id="approve-error" class="error" role="alert" hidden></p>
+          </form>
+        </div>
+      </section>
+
+      <section id="t-github" class="panel" hidden>
+        <div><h1>GitHub checks</h1><p class="quiet">Gatehouse can read your GitHub settings and record them as evidence: two-factor sign-in for the organization, and for each repository, required reviews, Dependabot and secret scanning.</p></div>
+        <p id="gh-token" class="card" hidden>To turn this on, create a GitHub token that can read your organization and repository settings, set it as <code class="mono">GITHUB_TOKEN</code> where Gatehouse runs, and restart it. The README shows how.</p>
+        <form id="gh-form" class="card" novalidate>
+          <div class="form-grid">
+            <label>Organization <span class="hint">The part after github.com/, like acme-inc.</span><input name="org"></label>
+            <label>Repositories <span class="hint">One per line, like acme-inc/api.</span><textarea name="repos"></textarea></label>
+          </div>
+          <p id="gh-error" class="error" role="alert" hidden></p>
+          <div class="actions"><button class="btn" type="submit">Save</button><button id="gh-run" class="btn primary" type="button">Run the checks</button></div>
+        </form>
+        <div class="card"><h2>Latest results</h2><p class="mute" id="gh-when">Not run yet.</p><ul class="results" id="gh-results"></ul></div>
+      </section>
+
+      <section id="t-company" class="panel" hidden>
+        <div><h1>Company details</h1><p class="quiet">These fill in the policies. Change them any time; approved policies stay as they were approved until you edit them.</p></div>
+        <form id="profile-form" class="card" novalidate>
+          <div class="form-grid" id="profile-fields"></div>
+          <div class="actions"><button class="btn primary" type="submit">Save</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="../app/app.js"></script>
+</body>
+</html>

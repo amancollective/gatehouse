@@ -1,0 +1,35 @@
+name: Something's broken
+description: Gatehouse isn't doing what it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - Policies
+        - Controls and evidence
+        - Reminders and due dates
+        - GitHub checks
+        - The auditor packet
+        - The dashboard
+        - Running it on a server
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: What happened
+      description: Say which control or policy was involved and what Gatehouse showed. Leave out anything confidential about your company. Remove anything private first.
+  - type: input
+    id: setup
+    attributes:
+      label: Browser, device or system
+      placeholder: e.g. Node 22 on Render, Docker on a VPS
